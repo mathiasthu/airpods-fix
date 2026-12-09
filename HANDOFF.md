@@ -33,7 +33,7 @@ Audio defaults before first run: `~/.config-backups/2026-12-09-airpods-fix/audio
 - install.sh moves old builds into a dated backup folder instead of deleting them.
 
 ## Repo (2026-12-09)
-- GitHub `mathiasthu/airpods-fix`, still PRIVATE. Going public waits for the owner's OK.
+- GitHub `mathiasthu/airpods-fix`, PUBLIC since 2026-12-09 (owner approved).
 - README.md with animated SVGs in `assets/` (banner, how-it-works, menu). They are CSS-animated, with no JS, and honour prefers-reduced-motion. Checked in headless Chromium at several frames. LICENSE is MIT.
 - Working copy: `~/Projects/airpods-fix`. The first build was done in a Claude Account 2 scratch folder that is now behind `origin`; pull there before building from it.
 
