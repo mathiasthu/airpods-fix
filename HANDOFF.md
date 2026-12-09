@@ -17,12 +17,13 @@ Audio defaults before first run: `~/.config-backups/2026-12-09-airpods-fix/audio
 ## Verified (2026-12-09)
 - Mic lock: forcing the input to the AirPods with SwitchAudioSource got reverted to the MacBook mic within milliseconds (log shows it).
 - Reconnect via hotkey: about 6.5 s, AirPods came back, output and system output restored to the AirPods, input stayed on the MacBook mic.
+- Mathias confirmed by ear that sound works after the test reconnects (2026-12-09).
 - Health check: the connect event after a reconnect logged "looks healthy, leaving AirPods alone".
 
 ## NOT verified
 - The real fault has not been captured yet. Not known: which signature (if any) the health check sees when the sound actually drops, or whether a reconnect fixes that state. Next time it happens: click "Sound's broken" and read the `=== USER: sound is broken ===` snapshot in the log.
 - Whether the mic lock alone prevents the drop.
-- Mathias has not confirmed by ear that sound works after a reconnect.
+
 
 ## Gotchas
 - macOS 27 shows the AirPods Max as two CoreAudio devices (input at 24 kHz, output at 48 kHz) with the same name.
