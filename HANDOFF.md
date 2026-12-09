@@ -1,7 +1,7 @@
 # AirPods Fix HANDOFF
 
 ## State (2026-12-09, v1.0.0)
-Menu bar agent (LSUIElement, `com.mathiass.airpodsfix`) for the AirPods Max "connected but silent" problem on the Mac. Installed at `~/Applications/AirPods Fix.app`, start at login on (SMAppService).
+Menu bar agent (LSUIElement, `com.mathiass.airpodsfix`) for the AirPods Max "connected but silent" problem on the Mac. install.sh installs to `~/Applications/AirPods Fix.app`. On the owner's Mac a second copy also sits in `/Applications/AirPods Fix.app`, and that one is the copy running (checked 2026-12-09). Start at login on (SMAppService).
 
 Features:
 - Reconnect AirPods: menu item or hotkey Control-Option-Command-A. IOBluetooth `closeConnection`, wait 3 s, `openConnection` (up to 3 tries), then put the default output back on the AirPods if it was there before.
@@ -17,7 +17,7 @@ Audio defaults before first run: `~/.config-backups/2026-12-09-airpods-fix/audio
 ## Verified (2026-12-09)
 - Mic lock: forcing the input to the AirPods with SwitchAudioSource got reverted to the MacBook mic within milliseconds (log shows it).
 - Reconnect via hotkey: about 6.5 s, AirPods came back, output and system output restored to the AirPods, input stayed on the MacBook mic.
-- Mathias confirmed by ear that sound works after the test reconnects (2026-12-09).
+- Confirmed by ear that sound works after the test reconnects (2026-12-09).
 - Health check: the connect event after a reconnect logged "looks healthy, leaving AirPods alone".
 
 ## NOT verified
@@ -30,7 +30,12 @@ Audio defaults before first run: `~/.config-backups/2026-12-09-airpods-fix/audio
 - `openConnection` right after `closeConnection` gets undone by a late disconnect (~2 s later). That's why there's a 3 s wait.
 - IOBluetooth connect registration replays already-connected devices at launch (twice). Connect triggers in the first 5 s are ignored.
 - Ad-hoc signing changes the code identity each build, so macOS may ask for Bluetooth permission again after a rebuild.
-- The block-destructive hook blocks `trash "$VAR"` in scripts, so install.sh moves old builds into a backup folder instead.
+- install.sh moves old builds into a dated backup folder instead of deleting them.
+
+## Repo (2026-12-09)
+- GitHub `mathiasthu/airpods-fix`, still PRIVATE. Going public waits for the owner's OK.
+- README.md with animated SVGs in `assets/` (banner, how-it-works, menu). They are CSS-animated, with no JS, and honour prefers-reduced-motion. Checked in headless Chromium at several frames. LICENSE is MIT.
+- Working copy: `~/Projects/airpods-fix`. The first build was done in a Claude Account 2 scratch folder that is now behind `origin`; pull there before building from it.
 
 ## Next
 - Capture one real sound drop and tighten `Reconnector.problem()` to match it.

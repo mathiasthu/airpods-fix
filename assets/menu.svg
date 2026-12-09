@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">The AirPods Fix menu</title>
+  <desc id="desc">The menu bar menu: AirPods Max connected, Reconnect AirPods with the hotkey Control Option Command A, Sound's broken: log it and reconnect, Lock microphone to a chosen mic, Auto-fix if sound looks broken, Start at login, Open log, Quit.</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2b64"/>
+      <stop offset="0.55" stop-color="#3b2a6b"/>
+      <stop offset="1" stop-color="#6b2a5a"/>
+    </linearGradient>
+    <clipPath id="card"><rect width="640" height="430" rx="20"/></clipPath>
+  </defs>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 14px; fill: #ececec; }
+    .dim  { fill: #8a8a8e; }
+    .key  { fill: #a8a8ad; }
+    .sep  { stroke: #ffffff; stroke-opacity: 0.12; stroke-width: 1; }
+    .bar  { font-size: 13px; font-weight: 600; }
+
+    /* The pointer moves between three items; movement uses a strong ease-in-out. */
+    #hl { animation: hover 8s cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+    @keyframes hover {
+      0%, 22%   { transform: translateY(0); }
+      30%, 52%  { transform: translateY(26px); }
+      60%, 84%  { transform: translateY(116px); }
+      92%, 100% { transform: translateY(0); }
+    }
+    /* Menu bar icon swaps to the reconnect arrows while the first item is "clicked". */
+    #icon-phones { animation: iconA 8s cubic-bezier(0.23, 1, 0.32, 1) infinite; }
+    #icon-sync   { animation: iconB 8s cubic-bezier(0.23, 1, 0.32, 1) infinite; opacity: 0; }
+    @keyframes iconA { 0%, 8% { opacity: 1; } 10%, 20% { opacity: 0; } 22%, 100% { opacity: 1; } }
+    @keyframes iconB { 0%, 8% { opacity: 0; } 10%, 20% { opacity: 1; } 22%, 100% { opacity: 0; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      #hl, #icon-phones, #icon-sync { animation: none !important; }
+      #icon-phones { opacity: 1 !important; }
+      #icon-sync { opacity: 0 !important; }
+    }
+  </style>
+
+  <g clip-path="url(#card)">
+    <rect width="640" height="430" fill="url(#wall)"/>
+    <circle cx="520" cy="360" r="190" fill="#ff7ab6" fill-opacity="0.12"/>
+    <circle cx="90" cy="300" r="160" fill="#5ac8fa" fill-opacity="0.10"/>
+
+    <!-- Menu bar -->
+    <rect width="640" height="30" fill="#000000" fill-opacity="0.35"/>
+    <rect x="124" y="3" width="28" height="24" rx="5" fill="#ffffff" fill-opacity="0.18"/>
+    <g id="icon-phones" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round">
+      <path d="M131 18 V14 C131 7.5 145 7.5 145 14 V18"/>
+      <rect x="129" y="15" width="5" height="7" rx="2" fill="#ffffff" stroke="none"/>
+      <rect x="142" y="15" width="5" height="7" rx="2" fill="#ffffff" stroke="none"/>
+    </g>
+    <g id="icon-sync" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round">
+      <path d="M132 13.5 A7 7 0 0 1 144 12"/>
+      <path d="M144 16.5 A7 7 0 0 1 132 18"/>
+      <path d="M141 9 L144.3 12 L140.6 13.4"/>
+      <path d="M135 21 L131.7 18 L135.4 16.6"/>
+    </g>
+    <text class="bar" x="610" y="20" text-anchor="end">Wed 9:41</text>
+
+    <!-- Menu -->
+    <rect x="120" y="36" width="480" height="358" rx="10" fill="#26262a" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.14"/>
+
+    <rect id="hl" x="126" y="86" width="468" height="26" rx="6" fill="#0a84ff"/>
+
+    <text class="dim" x="150" y="66">AirPods Max: connected</text>
+    <line class="sep" x1="130" x2="590" y1="82" y2="82"/>
+
+    <text x="150" y="104">Reconnect AirPods</text>
+    <text class="key" x="580" y="104" text-anchor="end">⌃⌥⌘A</text>
+    <text x="150" y="130">Sound's broken: log it and reconnect</text>
+    <line class="sep" x1="130" x2="590" y1="146" y2="146"/>
+
+    <text class="dim" x="150" y="168">Lock microphone to</text>
+    <text x="166" y="194">Off (macOS decides)</text>
+    <text x="150" y="220">✓</text>
+    <text x="166" y="220">MacBook Pro Microphone</text>
+    <text x="166" y="246">AirPods Max</text>
+    <line class="sep" x1="130" x2="590" y1="262" y2="262"/>
+
+    <text x="134" y="284">✓</text>
+    <text x="150" y="284">Auto-fix if sound looks broken (wake, unlock, connect)</text>
+    <text x="134" y="310">✓</text>
+    <text x="150" y="310">Start at login</text>
+    <text x="150" y="336">Open log</text>
+    <line class="sep" x1="130" x2="590" y1="352" y2="352"/>
+
+    <text x="150" y="374">Quit AirPods Fix</text>
+    <text class="key" x="580" y="374" text-anchor="end">⌘Q</text>
+  </g>
+</svg>

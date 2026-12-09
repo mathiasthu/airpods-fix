@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 510" width="1280" height="510" role="img" aria-labelledby="title desc">
+  <title id="title">How AirPods Fix works</title>
+  <desc id="desc">Automatic triggers (Mac wakes, screen unlocks, AirPods connect) run a health check. If the AirPods look healthy they are left alone. If they look broken, or you press the hotkey, the app disconnects and reconnects them, puts the sound output back on them, and the sound is back in about 6 seconds.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0f17"/>
+      <stop offset="1" stop-color="#151b27"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#4b5563"/>
+    </marker>
+    <marker id="arrowHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5ac8fa"/>
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .node  { fill: #ffffff; fill-opacity: 0.04; stroke: #ffffff; stroke-opacity: 0.12; }
+    .h     { font-size: 20px; font-weight: 600; fill: #f5f5f7; }
+    .s     { font-size: 14px; fill: #9aa0ab; }
+    .cap   { font-size: 12px; font-weight: 600; letter-spacing: 1.2px; fill: #7b8190; }
+    .chip  { fill: #ffffff; fill-opacity: 0.05; }
+    .chipT { font-size: 16px; fill: #d7dae0; }
+    .line  { stroke: #4b5563; stroke-width: 2; fill: none; }
+    .tag   { font-size: 13px; font-weight: 600; }
+
+    /* Highlights: one 12 s loop. First half shows a healthy check, second half a broken one. */
+    .hot   { opacity: 0; animation-duration: 12s; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1); }
+    .glow  { fill-opacity: 0.08; stroke-width: 2; }
+    .flash { stroke-width: 3; fill: none; }
+    .blue  { fill: #5ac8fa; stroke: #5ac8fa; }
+    .green { fill: #30d158; stroke: #30d158; }
+    .blue.flash  { stroke: #5ac8fa; }
+
+    #g-trig    { animation-name: trig; }
+    #f-c1      { animation-name: c1; }
+    #g-health  { animation-name: health; }
+    #f-c2      { animation-name: c2; }
+    #g-ok      { animation-name: ok; }
+    #f-c3      { animation-name: c3; }
+    #g-recon   { animation-name: recon; }
+    #f-c5      { animation-name: c5; }
+    #g-restore { animation-name: restore; }
+    #f-c6      { animation-name: c6; }
+    #g-back    { animation-name: back; }
+
+    @keyframes trig    { 0%,2% {opacity:0} 4%,10% {opacity:1} 13%,50% {opacity:0} 52%,58% {opacity:1} 61%,100% {opacity:0} }
+    @keyframes c1      { 0%,8% {opacity:0} 10%,13% {opacity:1} 16%,56% {opacity:0} 58%,61% {opacity:1} 64%,100% {opacity:0} }
+    @keyframes health  { 0%,12% {opacity:0} 14%,21% {opacity:1} 24%,60% {opacity:0} 62%,69% {opacity:1} 72%,100% {opacity:0} }
+    @keyframes c2      { 0%,20% {opacity:0} 22%,25% {opacity:1} 28%,100% {opacity:0} }
+    @keyframes ok      { 0%,24% {opacity:0} 26%,40% {opacity:1} 44%,100% {opacity:0} }
+    @keyframes c3      { 0%,68% {opacity:0} 70%,73% {opacity:1} 76%,100% {opacity:0} }
+    @keyframes recon   { 0%,72% {opacity:0} 74%,83% {opacity:1} 86%,100% {opacity:0} }
+    @keyframes c5      { 0%,82% {opacity:0} 84%,86% {opacity:1} 89%,100% {opacity:0} }
+    @keyframes restore { 0%,85% {opacity:0} 87%,91% {opacity:1} 94%,100% {opacity:0} }
+    @keyframes c6      { 0%,90% {opacity:0} 92%,94% {opacity:1} 97%,100% {opacity:0} }
+    @keyframes back    { 0%,93% {opacity:0} 95%,99% {opacity:1} 100% {opacity:0} }
+
+    #spin { transform-box: view-box; transform-origin: 598px 362px; animation: spin 2.4s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hot, #spin { animation: none !important; }
+      .hot { opacity: 0 !important; }
+    }
+  </style>
+
+  <rect width="1280" height="510" rx="24" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1279" height="509" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity="0.08"/>
+
+  <!-- Connectors (base) -->
+  <path class="line" d="M290 150 H366" marker-end="url(#arrow)"/>
+  <path class="line" d="M630 150 H726" marker-end="url(#arrow)"/>
+  <path class="line" d="M500 205 V326" marker-end="url(#arrow)"/>
+  <path class="line" d="M290 380 H366" marker-end="url(#arrow)"/>
+  <path class="line" d="M630 380 H726" marker-end="url(#arrow)"/>
+  <path class="line" d="M970 380 H1046" marker-end="url(#arrow)"/>
+
+  <!-- Connectors (highlight) -->
+  <path id="f-c1" class="hot flash blue" d="M290 150 H366" marker-end="url(#arrowHot)"/>
+  <path id="f-c2" class="hot flash" stroke="#30d158" d="M630 150 H726"/>
+  <path id="f-c3" class="hot flash blue" d="M500 205 V326" marker-end="url(#arrowHot)"/>
+  <path id="f-c5" class="hot flash blue" d="M630 380 H726" marker-end="url(#arrowHot)"/>
+  <path id="f-c6" class="hot flash blue" d="M970 380 H1046" marker-end="url(#arrowHot)"/>
+
+  <!-- Branch labels -->
+  <text class="tag" x="678" y="138" text-anchor="middle" fill="#30d158">looks healthy</text>
+  <text class="tag" x="514" y="272" fill="#ff9f0a">looks broken</text>
+  <text class="tag" x="328" y="368" text-anchor="middle" fill="#7b8190">always</text>
+
+  <!-- Automatic triggers -->
+  <rect class="node" x="40" y="50" width="250" height="200" rx="16"/>
+  <rect id="g-trig" class="hot glow blue" x="40" y="50" width="250" height="200" rx="16"/>
+  <text class="cap" x="60" y="80">AUTOMATIC</text>
+  <rect class="chip" x="56" y="96" width="218" height="40" rx="10"/>
+  <text class="chipT" x="74" y="121.5">Mac wakes up</text>
+  <rect class="chip" x="56" y="144" width="218" height="40" rx="10"/>
+  <text class="chipT" x="74" y="169.5">Screen unlocks</text>
+  <rect class="chip" x="56" y="192" width="218" height="40" rx="10"/>
+  <text class="chipT" x="74" y="217.5">AirPods connect</text>
+
+  <!-- Health check -->
+  <rect class="node" x="370" y="95" width="260" height="110" rx="16"/>
+  <rect id="g-health" class="hot glow blue" x="370" y="95" width="260" height="110" rx="16"/>
+  <text class="h" x="390" y="128">Health check</text>
+  <text class="s" x="390" y="152">AirPods output missing?</text>
+  <text class="s" x="390" y="171">Output device not alive?</text>
+  <text class="s" x="390" y="190">Stuck in call mode, no call?</text>
+
+  <!-- Healthy: leave alone -->
+  <rect class="node" x="730" y="100" width="240" height="100" rx="16"/>
+  <rect id="g-ok" class="hot glow green" x="730" y="100" width="240" height="100" rx="16"/>
+  <text class="h" x="750" y="141">Leave them alone</text>
+  <text class="s" x="750" y="166">Nothing looks wrong, so</text>
+  <text class="s" x="750" y="185">nothing gets touched</text>
+
+  <!-- Manual -->
+  <rect class="node" x="40" y="330" width="250" height="100" rx="16"/>
+  <text class="cap" x="60" y="360">MANUAL</text>
+  <text class="h" x="60" y="392">Hotkey ⌃⌥⌘A</text>
+  <text class="s" x="60" y="415">or Reconnect in the menu</text>
+
+  <!-- Reconnect -->
+  <rect class="node" x="370" y="330" width="260" height="100" rx="16"/>
+  <rect id="g-recon" class="hot glow blue" x="370" y="330" width="260" height="100" rx="16"/>
+  <text class="h" x="390" y="368">Reconnect</text>
+  <text class="s" x="390" y="393">Disconnect, wait 3 s, connect</text>
+  <text class="s" x="390" y="412">(up to 3 tries)</text>
+  <g id="spin" fill="none" stroke="#5ac8fa" stroke-width="2.5" stroke-linecap="round">
+    <path d="M588 362 A10 10 0 0 1 606 356"/>
+    <path d="M608 362 A10 10 0 0 1 590 368"/>
+    <path d="M603 351 L606.5 356 L600.5 357.5"/>
+    <path d="M593 373 L589.5 368 L595.5 366.5"/>
+  </g>
+
+  <!-- Restore output -->
+  <rect class="node" x="730" y="330" width="240" height="100" rx="16"/>
+  <rect id="g-restore" class="hot glow blue" x="730" y="330" width="240" height="100" rx="16"/>
+  <text class="h" x="750" y="368">Restore output</text>
+  <text class="s" x="750" y="393">Sound goes back to the</text>
+  <text class="s" x="750" y="412">AirPods if it was there</text>
+
+  <!-- Sound's back -->
+  <rect class="node" x="1050" y="330" width="190" height="100" rx="16" stroke="#30d158" stroke-opacity="0.35"/>
+  <rect id="g-back" class="hot glow green" x="1050" y="330" width="190" height="100" rx="16"/>
+  <text class="h" x="1070" y="372" fill="#7ee2a0">Sound's back</text>
+  <text class="s" x="1070" y="397">in about 6 seconds</text>
+
+  <!-- Footnote -->
+  <text class="s" x="40" y="476">A Mac can't hear silence, so the check only reads what macOS reports. If it misses a drop, press the hotkey.</text>
+</svg>
