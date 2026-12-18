@@ -100,6 +100,21 @@ enum Audio {
         return AudioObjectSetPropertyData(system, &addr, 0, nil, UInt32(MemoryLayout<AudioDeviceID>.size), &value) == noErr
     }
 
+    /// nil when the device has no mute control.
+    static func inputMuted(_ id: AudioDeviceID) -> Bool? {
+        var addr = address(kAudioDevicePropertyMute, kAudioObjectPropertyScopeInput)
+        var value: UInt32 = 0
+        var size = UInt32(MemoryLayout<UInt32>.size)
+        guard AudioObjectGetPropertyData(id, &addr, 0, nil, &size, &value) == noErr else { return nil }
+        return value != 0
+    }
+
+    static func setInputMuted(_ id: AudioDeviceID, _ muted: Bool) {
+        var addr = address(kAudioDevicePropertyMute, kAudioObjectPropertyScopeInput)
+        var value: UInt32 = muted ? 1 : 0
+        AudioObjectSetPropertyData(id, &addr, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value)
+    }
+
     static func name(_ id: AudioDeviceID?) -> String {
         guard let id else { return "none" }
         return string(id, kAudioObjectPropertyName) ?? "id \(id)"

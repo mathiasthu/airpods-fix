@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private let menu = NSMenu()
     private var micLock: MicLock!
+    private var micMute: MicMute!
     private let reconnector = Reconnector()
     private var triggers: Triggers!
     private var hotKey: HotKey!
@@ -24,6 +25,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         statusItem.menu = menu
 
         micLock = MicLock()
+        micMute = MicMute { [weak self] in self?.refreshIcon() }
+        refreshIcon()
         triggers = Triggers { [weak self] reason in
             guard let self, self.autoReconnect else { return }
             self.runReconnect { self.reconnector.autoReconnect(reason: reason) }
@@ -37,11 +40,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    func applicationWillTerminate(_ notification: Notification) { micMute.releaseForQuit() }
+
     // MARK: Actions
 
+    private func refreshIcon() { setIcon(working: reconnector.busy) }
+
     private func setIcon(working: Bool) {
-        let symbol = working ? "arrow.triangle.2.circlepath" : "airpodsmax"
-        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: "AirPods Fix")
+        let muted = micMute?.isOn == true
+        let stuck = micMute?.failed.isEmpty == false
+        let symbol = working ? "arrow.triangle.2.circlepath"
+            : stuck ? "exclamationmark.triangle.fill"
+            : muted ? "mic.slash.fill" : "airpodsmax"
+        let label = stuck ? "AirPods Fix: a microphone did not follow the mute setting"
+            : muted ? "AirPods Fix: microphone muted" : "AirPods Fix"
+        let image = NSImage(systemSymbolName: symbol, accessibilityDescription: label)
             ?? NSImage(systemSymbolName: "headphones", accessibilityDescription: "AirPods Fix")
         image?.isTemplate = true
         statusItem.button?.image = image
@@ -76,6 +89,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func lockMic(_ sender: NSMenuItem) {
         micLock.lockedUID = sender.representedObject as? String
     }
+
+    @objc private func toggleMute() { micMute.set(!micMute.isOn) }
 
     @objc private func toggleAuto() { autoReconnect.toggle() }
 
@@ -118,6 +133,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                                 action: reconnector.busy ? nil : #selector(soundBrokenClicked), keyEquivalent: "")
         broken.target = self
         menu.addItem(broken)
+        menu.addItem(.separator())
+
+        let mute = NSMenuItem(title: "Mute microphone for all apps", action: #selector(toggleMute), keyEquivalent: "")
+        mute.target = self
+        mute.state = micMute.isOn ? .on : .off
+        menu.addItem(mute)
+        for name in micMute.failed {
+            let title = micMute.isOn ? "Still live, can't be muted: \(name)" : "Still muted, couldn't unmute: \(name)"
+            let warning = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            warning.isEnabled = false
+            warning.indentationLevel = 1
+            menu.addItem(warning)
+        }
         menu.addItem(.separator())
 
         let micHeader = NSMenuItem(title: "Lock microphone to", action: nil, keyEquivalent: "")

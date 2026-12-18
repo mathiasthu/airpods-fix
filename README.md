@@ -25,7 +25,7 @@ AirPods Fix is a small menu bar app for the Mac that does that reconnect for you
 ## What it does
 
 <p align="center">
-  <img src="assets/menu.svg" alt="The AirPods Fix menu: Reconnect AirPods, Sound's broken, Lock microphone, Auto-fix, Start at login, Open log, Quit" width="560">
+  <img src="assets/menu.svg" alt="The AirPods Fix menu: Reconnect AirPods, Sound's broken, Mute microphone, Lock microphone, Auto-fix, Start at login, Open log, Quit" width="560">
 </p>
 
 ### Reconnect with one key
@@ -35,6 +35,10 @@ Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>A</kbd> (Control-Option-
 ### Auto-fix when something looks wrong
 
 When the Mac wakes, the screen unlocks or the AirPods connect, the app runs a quick health check. If everything looks fine it does nothing. If it finds a problem, it reconnects. Automatic reconnects are at least 30 seconds apart.
+
+### Mute the mic everywhere
+
+Pick *Mute microphone for all apps* and every microphone on the Mac is muted at the system level, so it covers every app and website at once. The menu bar icon becomes a crossed-out mic while it's on. If you plug in another mic, or an app turns one back on, the app mutes it again.
 
 ### Mic lock
 
@@ -70,6 +74,7 @@ If your sound drops in a way none of these catch, press the hotkey. Then please 
 - Reconnecting uses IOBluetooth `closeConnection()` and `openConnection()` on the paired AirPods. macOS finishes tearing the link down about 2 seconds after it already reports "disconnected", and connecting again before that gets undone. So the app waits 3 seconds, then checks the link is still up 2.5 seconds after each try.
 - Before reconnecting, the app notes whether your sound was going to the AirPods. Only in that case does it switch the default and system output back once they reappear (it waits up to 8 seconds). If your sound was going somewhere else, it leaves that alone.
 - The mic lock is a CoreAudio listener on the default input device. When anything changes it, the app sets it back. If something keeps fighting it (more than 10 switches in 10 seconds) it backs off. If the locked mic isn't plugged in, it waits until it is.
+- Muting sets CoreAudio's mute switch on every input device, and listens for new devices and for anything that flips a switch back. Unmuting only touches mics the app muted itself, so one you had already muted stays that way. The setting survives a restart.
 - The hotkey is registered with Carbon's `RegisterEventHotKey`, so it needs no Accessibility permission.
 - It works with the first paired device named "AirPods Max", otherwise the first with "AirPods" in its name.
 - On recent macOS, AirPods Max show up as two CoreAudio devices with the same name: an input at 24 kHz and an output at 48 kHz. Bluetooth connect events also replay for devices that are already connected when the app starts, so connect triggers in the first 5 seconds are ignored.
@@ -99,6 +104,7 @@ The build is signed ad hoc (no Apple developer certificate), so macOS may ask fo
 
 - Sound gone? Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>A</kbd>. The menu bar icon turns into two circling arrows while it works and goes back to headphones when it's done.
 - To use the Mac's mic instead of the AirPods mic: menu → *Lock microphone to* → your MacBook microphone. Choose *Off (macOS decides)* to stop.
+- To mute the mic: menu → *Mute microphone for all apps*. Click it again to unmute. Quitting the app also unmutes, but it remembers the setting and mutes again the next time it starts.
 - To stop automatic reconnects, untick *Auto-fix if sound looks broken*. The hotkey still works.
 
 ## Without the app
@@ -125,6 +131,7 @@ The log contains your AirPods' name (like "Alex's AirPods Max"). Swap it out bef
 - Tested with AirPods Max on macOS 27, on an Apple silicon MacBook Pro. Other AirPods should work but haven't been tested.
 - It handles one pair: the first AirPods Max it finds, otherwise the first AirPods.
 - The health check can't hear. A drop that looks normal to macOS won't trigger auto-fix, so use the hotkey.
+- The mic mute is done in software and only holds while the app is running. If the app crashes or is force-quit, the mics stay muted until you open it again and unmute. If another app unmutes a mic, there can be a brief moment before it's muted again. A mic without a mute switch can't be muted: the menu bar icon turns into a warning triangle and the menu names the mic.
 - No signed or notarized download yet, so you build it from source.
 
 ## Uninstall
@@ -142,6 +149,7 @@ Sources/AirPodsFix/
   Reconnector.swift   health check, disconnect and reconnect, restore output
   Triggers.swift      wake, unlock and Bluetooth events, audio logging
   MicLock.swift       keeps the default input on the mic you picked
+  MicMute.swift       mutes every mic and keeps them muted
   Audio.swift         CoreAudio helpers
   HotKey.swift        global Control-Option-Command-A
   Log.swift           ~/Library/Logs/AirPodsFix.log

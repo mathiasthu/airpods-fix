@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 468" width="640" height="468" role="img" aria-labelledby="title desc">
   <title id="title">The AirPods Fix menu</title>
-  <desc id="desc">The menu bar menu: AirPods Max connected, Reconnect AirPods with the hotkey Control Option Command A, Sound's broken: log it and reconnect, Lock microphone to a chosen mic, Auto-fix if sound looks broken, Start at login, Open log, Quit.</desc>
+  <desc id="desc">The menu bar menu: AirPods Max connected, Reconnect AirPods with the hotkey Control Option Command A, Sound's broken: log it and reconnect, Mute microphone for all apps, Lock microphone to a chosen mic, Auto-fix if sound looks broken, Start at login, Open log, Quit.</desc>
   <defs>
     <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#1d2b64"/>
       <stop offset="0.55" stop-color="#3b2a6b"/>
       <stop offset="1" stop-color="#6b2a5a"/>
     </linearGradient>
-    <clipPath id="card"><rect width="640" height="430" rx="20"/></clipPath>
+    <clipPath id="card"><rect width="640" height="468" rx="20"/></clipPath>
   </defs>
 
   <style>
@@ -22,7 +22,7 @@
     @keyframes hover {
       0%, 22%   { transform: translateY(0); }
       30%, 52%  { transform: translateY(26px); }
-      60%, 84%  { transform: translateY(116px); }
+      60%, 84%  { transform: translateY(154px); }
       92%, 100% { transform: translateY(0); }
     }
     /* Menu bar icon swaps to the reconnect arrows while the first item is "clicked". */
@@ -39,7 +39,7 @@
   </style>
 
   <g clip-path="url(#card)">
-    <rect width="640" height="430" fill="url(#wall)"/>
+    <rect width="640" height="468" fill="url(#wall)"/>
     <circle cx="520" cy="360" r="190" fill="#ff7ab6" fill-opacity="0.12"/>
     <circle cx="90" cy="300" r="160" fill="#5ac8fa" fill-opacity="0.10"/>
 
@@ -60,7 +60,7 @@
     <text class="bar" x="610" y="20" text-anchor="end">Wed 9:41</text>
 
     <!-- Menu -->
-    <rect x="120" y="36" width="480" height="358" rx="10" fill="#26262a" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.14"/>
+    <rect x="120" y="36" width="480" height="396" rx="10" fill="#26262a" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.14"/>
 
     <rect id="hl" x="126" y="86" width="468" height="26" rx="6" fill="#0a84ff"/>
 
@@ -72,21 +72,24 @@
     <text x="150" y="130">Sound's broken: log it and reconnect</text>
     <line class="sep" x1="130" x2="590" y1="146" y2="146"/>
 
-    <text class="dim" x="150" y="168">Lock microphone to</text>
-    <text x="166" y="194">Off (macOS decides)</text>
-    <text x="150" y="220">✓</text>
-    <text x="166" y="220">MacBook Pro Microphone</text>
-    <text x="166" y="246">AirPods Max</text>
-    <line class="sep" x1="130" x2="590" y1="262" y2="262"/>
+    <text x="150" y="168">Mute microphone for all apps</text>
+    <line class="sep" x1="130" x2="590" y1="184" y2="184"/>
 
-    <text x="134" y="284">✓</text>
-    <text x="150" y="284">Auto-fix if sound looks broken (wake, unlock, connect)</text>
-    <text x="134" y="310">✓</text>
-    <text x="150" y="310">Start at login</text>
-    <text x="150" y="336">Open log</text>
-    <line class="sep" x1="130" x2="590" y1="352" y2="352"/>
+    <text class="dim" x="150" y="206">Lock microphone to</text>
+    <text x="166" y="232">Off (macOS decides)</text>
+    <text x="150" y="258">✓</text>
+    <text x="166" y="258">MacBook Pro Microphone</text>
+    <text x="166" y="284">AirPods Max</text>
+    <line class="sep" x1="130" x2="590" y1="300" y2="300"/>
 
-    <text x="150" y="374">Quit AirPods Fix</text>
-    <text class="key" x="580" y="374" text-anchor="end">⌘Q</text>
+    <text x="134" y="322">✓</text>
+    <text x="150" y="322">Auto-fix if sound looks broken (wake, unlock, connect)</text>
+    <text x="134" y="348">✓</text>
+    <text x="150" y="348">Start at login</text>
+    <text x="150" y="374">Open log</text>
+    <line class="sep" x1="130" x2="590" y1="390" y2="390"/>
+
+    <text x="150" y="412">Quit AirPods Fix</text>
+    <text class="key" x="580" y="412" text-anchor="end">⌘Q</text>
   </g>
 </svg>
