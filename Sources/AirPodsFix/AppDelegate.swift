@@ -1,5 +1,6 @@
 import AppKit
 import ServiceManagement
+import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
@@ -9,6 +10,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let reconnector = Reconnector()
     private var triggers: Triggers!
     private var hotKey: HotKey!
+    private let panel = PanelModel()
+    private var panelView: NSHostingView<PanelView>!
+    private var brokenItem: NSMenuItem!
 
     private let autoKey = "autoReconnect"
     private var autoReconnect: Bool {
@@ -21,12 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         setIcon(working: false)
-        menu.delegate = self
-        statusItem.menu = menu
-
         micLock = MicLock()
-        micMute = MicMute { [weak self] in self?.refreshIcon() }
-        refreshIcon()
+        micMute = MicMute { [weak self] in self?.refresh() }
+        buildMenu()
+        refresh()
         triggers = Triggers { [weak self] reason in
             guard let self, self.autoReconnect else { return }
             self.runReconnect { self.reconnector.autoReconnect(reason: reason) }
@@ -44,7 +46,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Actions
 
-    private func refreshIcon() { setIcon(working: reconnector.busy) }
+    private func refresh() {
+        setIcon(working: reconnector.busy)
+        updatePanel()
+    }
 
     private func setIcon(working: Bool) {
         let muted = micMute?.isOn == true
@@ -63,7 +68,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func runReconnect(_ start: () -> Void) {
         start()
         if reconnector.busy {
-            setIcon(working: true)
+            refresh()
             waitUntilIdle()
         }
     }
@@ -71,7 +76,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func waitUntilIdle() {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self else { return }
-            if self.reconnector.busy { self.waitUntilIdle() } else { self.setIcon(working: false) }
+            self.refresh()
+            if self.reconnector.busy { self.waitUntilIdle() }
         }
     }
 
@@ -79,23 +85,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         runReconnect { reconnector.reconnect(reason: reason) }
     }
 
-    @objc private func reconnectClicked() { reconnectNow(reason: "menu") }
-
     @objc private func soundBrokenClicked() {
         Log.write("=== USER: sound is broken === \(Audio.snapshot())")
         reconnectNow(reason: "sound broken")
-    }
-
-    @objc private func lockMic(_ sender: NSMenuItem) {
-        micLock.lockedUID = sender.representedObject as? String
-    }
-
-    @objc private func toggleMute() { micMute.set(!micMute.isOn) }
-
-    @objc private func toggleAuto() { autoReconnect.toggle() }
-
-    @objc private func toggleLogin() {
-        setLaunchAtLogin(SMAppService.mainApp.status != .enabled)
     }
 
     private func setLaunchAtLogin(_ on: Bool) {
@@ -113,88 +105,76 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: Menu
 
-    func menuNeedsUpdate(_ menu: NSMenu) {
-        menu.removeAllItems()
-
-        let name = reconnector.headphones()?.name ?? "No AirPods paired"
-        let state = reconnector.isConnected ? "connected" : "not connected"
-        let header = NSMenuItem(title: "\(name): \(state)", action: nil, keyEquivalent: "")
-        header.isEnabled = false
-        menu.addItem(header)
-        menu.addItem(.separator())
-
-        let reconnect = NSMenuItem(title: reconnector.busy ? "Reconnecting…" : "Reconnect AirPods",
-                                   action: reconnector.busy ? nil : #selector(reconnectClicked), keyEquivalent: "a")
-        reconnect.keyEquivalentModifierMask = [.control, .option, .command]
-        reconnect.target = self
-        menu.addItem(reconnect)
-
-        let broken = NSMenuItem(title: "Sound's broken: log it and reconnect",
-                                action: reconnector.busy ? nil : #selector(soundBrokenClicked), keyEquivalent: "")
-        broken.target = self
-        menu.addItem(broken)
-        menu.addItem(.separator())
-
-        let mute = NSMenuItem(title: "Mute microphone for all apps", action: #selector(toggleMute), keyEquivalent: "")
-        mute.target = self
-        mute.state = micMute.isOn ? .on : .off
-        menu.addItem(mute)
-        for name in micMute.failed {
-            let title = micMute.isOn ? "Still live, can't be muted: \(name)" : "Still muted, couldn't unmute: \(name)"
-            let warning = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-            warning.isEnabled = false
-            warning.indentationLevel = 1
-            menu.addItem(warning)
+    /// A native menu whose first item is the SwiftUI panel, so macOS still handles
+    /// the background, the position and closing.
+    private func buildMenu() {
+        panel.onReconnect = { [weak self] in self?.reconnectNow(reason: "menu") }
+        panel.onToggleMute = { [weak self] in
+            guard let self else { return }
+            self.micMute.set(!self.micMute.isOn)
         }
+        panel.onLockMic = { [weak self] uid in
+            self?.micLock.lockedUID = uid
+            self?.updatePanel()
+        }
+        panel.onToggleAutoFix = { [weak self] in
+            self?.autoReconnect.toggle()
+            self?.updatePanel()
+        }
+        panel.onToggleLogin = { [weak self] in
+            self?.setLaunchAtLogin(SMAppService.mainApp.status != .enabled)
+            self?.updatePanel()
+        }
+
+        panelView = NSHostingView(rootView: PanelView(model: panel))
+        let panelItem = NSMenuItem()
+        panelItem.view = panelView
+        menu.addItem(panelItem)
         menu.addItem(.separator())
 
-        let micHeader = NSMenuItem(title: "Lock microphone to", action: nil, keyEquivalent: "")
-        micHeader.isEnabled = false
-        menu.addItem(micHeader)
-
-        let off = NSMenuItem(title: "Off (macOS decides)", action: #selector(lockMic(_:)), keyEquivalent: "")
-        off.target = self
-        off.representedObject = nil
-        off.state = micLock.lockedUID == nil ? .on : .off
-        off.indentationLevel = 1
-        menu.addItem(off)
-
-        let inputs = Audio.devices().filter(\.hasInput)
-        for d in inputs {
-            let item = NSMenuItem(title: d.name, action: #selector(lockMic(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = d.uid
-            item.state = micLock.lockedUID == d.uid ? .on : .off
-            item.indentationLevel = 1
-            menu.addItem(item)
-        }
-        if let uid = micLock.lockedUID, !inputs.contains(where: { $0.uid == uid }) {
-            let missing = NSMenuItem(title: "Locked mic not connected (waiting)", action: nil, keyEquivalent: "")
-            missing.state = .on
-            missing.isEnabled = false
-            missing.indentationLevel = 1
-            menu.addItem(missing)
-        }
-        menu.addItem(.separator())
-
-        let auto = NSMenuItem(title: "Auto-fix if sound looks broken (wake, unlock, connect)",
-                              action: #selector(toggleAuto), keyEquivalent: "")
-        auto.target = self
-        auto.state = autoReconnect ? .on : .off
-        menu.addItem(auto)
-
-        let login = NSMenuItem(title: "Start at login", action: #selector(toggleLogin), keyEquivalent: "")
-        login.target = self
-        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        menu.addItem(login)
+        brokenItem = NSMenuItem(title: "Sound's broken: log it and reconnect",
+                                action: #selector(soundBrokenClicked), keyEquivalent: "")
+        brokenItem.target = self
+        menu.addItem(brokenItem)
 
         let log = NSMenuItem(title: "Open log", action: #selector(openLog), keyEquivalent: "")
         log.target = self
         menu.addItem(log)
-        menu.addItem(.separator())
 
         let quitItem = NSMenuItem(title: "Quit AirPods Fix", action: #selector(quit), keyEquivalent: "q")
         quitItem.target = self
         menu.addItem(quitItem)
+
+        menu.delegate = self
+        statusItem.menu = menu
+    }
+
+    func menuNeedsUpdate(_ menu: NSMenu) { updatePanel() }
+
+    private func updatePanel() {
+        // MicMute can report a change before the menu exists.
+        guard panelView != nil else { return }
+        let inputs = Audio.devices().filter(\.hasInput)
+        let muted = micMute.isOn
+
+        panel.deviceName = reconnector.headphones()?.name ?? "No AirPods paired"
+        panel.connected = reconnector.isConnected
+        panel.reconnecting = reconnector.busy
+        panel.muted = muted
+        panel.warnings = micMute.failed.map {
+            muted ? "Still live, can't be muted: \($0)" : "Still muted, couldn't unmute: \($0)"
+        }
+        panel.mics = inputs.map {
+            .init(id: $0.uid, name: $0.name,
+                  symbol: $0.isBluetooth ? "headphones" : $0.uid.hasPrefix("BuiltIn") ? "laptopcomputer" : "mic.fill")
+        }
+        panel.lockedMic = micLock.lockedUID
+        panel.lockedMicMissing = micLock.lockedUID.map { uid in !inputs.contains { $0.uid == uid } } ?? false
+        panel.autoFix = autoReconnect
+        panel.startAtLogin = SMAppService.mainApp.status == .enabled
+
+        brokenItem.action = reconnector.busy ? nil : #selector(soundBrokenClicked)
+        panelView.layoutSubtreeIfNeeded()
+        panelView.setFrameSize(panelView.fittingSize)
     }
 }

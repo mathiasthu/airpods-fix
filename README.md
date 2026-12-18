@@ -25,12 +25,12 @@ AirPods Fix is a small menu bar app for the Mac that does that reconnect for you
 ## What it does
 
 <p align="center">
-  <img src="assets/menu.svg" alt="The AirPods Fix menu: Reconnect AirPods, Sound's broken, Mute microphone, Lock microphone, Auto-fix, Start at login, Open log, Quit" width="560">
+  <img src="assets/menu.png" alt="The AirPods Fix panel in light and dark mode: connection status, Reconnect, Mute mic, Lock microphone to, Auto-fix broken sound, Start at login" width="660">
 </p>
 
 ### Reconnect with one key
 
-Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>A</kbd> (Control-Option-Command-A) anywhere, or pick *Reconnect AirPods* in the menu. The app disconnects your AirPods, waits for the link to drop all the way, connects them again (up to 3 tries) and puts your sound output back on them. It takes about 6 seconds.
+Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>A</kbd> (Control-Option-Command-A) anywhere, or click *Reconnect* in the menu. The app disconnects your AirPods, waits for the link to drop all the way, connects them again (up to 3 tries) and puts your sound output back on them. It takes about 6 seconds.
 
 ### Auto-fix when something looks wrong
 
@@ -38,7 +38,7 @@ When the Mac wakes, the screen unlocks or the AirPods connect, the app runs a qu
 
 ### Mute the mic everywhere
 
-Pick *Mute microphone for all apps* and every microphone on the Mac is muted at the system level, so it covers every app and website at once. The menu bar icon becomes a crossed-out mic while it's on. If you plug in another mic, or an app turns one back on, the app mutes it again.
+Click *Mute mic* and every microphone on the Mac is muted at the system level, so it covers every app and website at once. The menu bar icon becomes a crossed-out mic while it's on. If you plug in another mic, or an app turns one back on, the app mutes it again.
 
 ### Mic lock
 
@@ -96,7 +96,7 @@ cd airpods-fix
 
 `install.sh` copies the app to `~/Applications/AirPods Fix.app` and starts it. If an older copy is already there, it's moved to `~/.config-backups/<date>-airpods-fix/` so you can get it back.
 
-The headphones icon appears in your menu bar. The first time, macOS asks whether AirPods Fix may use Bluetooth. Allow it, or the app can't reconnect anything. The app also turns on *Start at login* the first time it runs; untick it in the menu if you'd rather start it yourself.
+The headphones icon appears in your menu bar. The first time, macOS asks whether AirPods Fix may use Bluetooth. Allow it, or the app can't reconnect anything. The app also turns on *Start at login* the first time it runs; turn it off in the menu if you'd rather start it yourself.
 
 The build is signed ad hoc (no Apple developer certificate), so macOS may ask for Bluetooth permission again after you rebuild.
 
@@ -104,8 +104,8 @@ The build is signed ad hoc (no Apple developer certificate), so macOS may ask fo
 
 - Sound gone? Press <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>A</kbd>. The menu bar icon turns into two circling arrows while it works and goes back to headphones when it's done.
 - To use the Mac's mic instead of the AirPods mic: menu → *Lock microphone to* → your MacBook microphone. Choose *Off (macOS decides)* to stop.
-- To mute the mic: menu → *Mute microphone for all apps*. Click it again to unmute. Quitting the app also unmutes, but it remembers the setting and mutes again the next time it starts.
-- To stop automatic reconnects, untick *Auto-fix if sound looks broken*. The hotkey still works.
+- To mute the mic: menu → *Mute mic*. Click it again to unmute. Quitting the app also unmutes, but it remembers the setting and mutes again the next time it starts.
+- To stop automatic reconnects, turn off *Auto-fix broken sound*. The hotkey still works.
 
 ## Without the app
 
@@ -136,7 +136,7 @@ The log contains your AirPods' name (like "Alex's AirPods Max"). Swap it out bef
 
 ## Uninstall
 
-1. In the menu, untick *Start at login*, then choose *Quit AirPods Fix*.
+1. In the menu, turn off *Start at login*, then choose *Quit AirPods Fix*.
 2. Move `~/Applications/AirPods Fix.app` to the Bin.
 3. If you also want the settings and log gone: run `defaults delete com.mathiass.airpodsfix` and delete `~/Library/Logs/AirPodsFix.log`.
 
@@ -146,6 +146,7 @@ The log contains your AirPods' name (like "Alex's AirPods Max"). Swap it out bef
 Sources/AirPodsFix/
   main.swift          app entry point
   AppDelegate.swift   menu, menu bar icon, start at login
+  PanelView.swift     the panel at the top of the menu (SwiftUI)
   Reconnector.swift   health check, disconnect and reconnect, restore output
   Triggers.swift      wake, unlock and Bluetooth events, audio logging
   MicLock.swift       keeps the default input on the mic you picked
